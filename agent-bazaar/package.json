@@ -1,0 +1,39 @@
+{
+  "name": "agent-bazaar",
+  "version": "1.0.0",
+  "description": "AI Agent Marketplace with x402-Stacks micropayments - enabling autonomous agent economy on Bitcoin",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/index.js",
+    "start": "node src/index.js",
+    "agent": "node autonomous-agent.js",
+    "deploy:testnet": "clarinet deploy --network testnet",
+    "deploy:mainnet": "clarinet deploy --network mainnet"
+  },
+  "keywords": [
+    "x402",
+    "stacks",
+    "bitcoin",
+    "ai-agents",
+    "micropayments",
+    "sBTC",
+    "STX",
+    "USDCx"
+  ],
+  "author": "Agent Bazaar Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "@stacks/transactions": "^6.16.0",
+    "@stacks/network": "^6.16.0",
+    "@stacks/blockchain-api-client": "^8.13.5",
+    "@stacks/wallet-sdk": "^6.5.4",
+    "@aibtc/mcp-server": "^1.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Simulator - Agent Bazaar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .service-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .service-item {
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .service-item:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+        }
+
+        .service-item.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .service-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .service-price {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .simulator {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .terminal {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 20px;
+            color: #d4d4d4;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 500px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .terminal-line {
+            margin-bottom: 8px;
+        }
+
+        .terminal-prompt {
+            color: #4ec9b0;
+        }
+
+        .terminal-error {
+            color: #f48771;
+        }
+
+        .terminal-success {
+            color: #b5cea8;
+        }
+
+        .terminal-info {
+            color: #9cdcfe;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input, textarea {
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            grid-column: 1 / -1;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.secondary {
+            background: #48bb78;
+        }
+
+        button.secondary:hover {
+            background: #38a169;
+        }
+
+        .status {
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #48bb78;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .payment-flow {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .flow-step {
+            text-align: center;
+            padding: 15px 10px;
+            background: #f7fafc;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .flow-step.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .flow-step.completed {
+            background: #48bb78;
+            color: white;
+        }
+
+        .result-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+
+        .result-content {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Agent Simulator</h1>
+            <p>Test x402-stacks Payment Flow Without Code</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Service Selection -->
+            <div class="panel">
+                <h2>Available Services</h2>
+                <div class="service-list" id="serviceList">
+                    <div class="service-item" data-service="bitcoin-price" data-method="GET">
+                        <div class="service-name">💰 Bitcoin Price Oracle</div>
+                        <div class="service-price">0.5 STX • $0.10</div>
+                    </div>
+                    <div class="service-item" data-service="data-analysis" data-method="POST">
+                        <div class="service-name">📊 Data Analysis</div>
+                        <div class="service-price">5 STX • $1.50</div>
+                    </div>
+                    <div class="service-item" data-service="sentiment-analysis" data-method="POST">
+                        <div class="service-name">😊 Sentiment Analysis</div>
+                        <div class="service-price">2.5 STX • $0.75</div>
+                    </div>
+                    <div class="service-item" data-service="image-generation" data-method="POST">
+                        <div class="service-name">🎨 Image Generation</div>
+                        <div class="service-price">10 STX • $2.50</div>
+                    </div>
+                    <div class="service-item" data-service="research-summary" data-method="POST">
+                        <div class="service-name">📝 Research Summary</div>
+                        <div class="service-price">7.5 STX • $2.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulator -->
+            <div class="panel">
+                <h2>Payment Flow Simulator</h2>
+                
+                <div class="status">
+                    <strong>Status:</strong> 
+                    <span id="status">Select a service to begin</span>
+                    <span class="status-badge" id="statusBadge" style="display: none;">Ready</span>
+                </div>
+
+                <div class="payment-flow">
+                    <div class="flow-step" id="step1">1. Discover</div>
+                    <div class="flow-step" id="step2">2. Request</div>
+                    <div class="flow-step" id="step3">3. Pay (402)</div>
+                    <div class="flow-step" id="step4">4. Settle</div>
+                    <div class="flow-step" id="step5">5. Receive</div>
+                </div>
+
+                <div class="controls">
+                    <div class="input-group">
+                        <label>Payment Token</label>
+                        <select id="paymentToken">
+                            <option value="STX">STX (Stacks)</option>
+                            <option value="sBTC">sBTC (Bitcoin)</option>
+                            <option value="USDCx">USDCx (Stablecoin)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group" id="inputGroup" style="display: none;">
+                        <label id="inputLabel">Service Input</label>
+                        <textarea id="serviceInput" placeholder="Enter data for service..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="simulateBtn" disabled>Simulate Payment Flow</button>
+                        <button id="resetBtn" class="secondary">Reset</button>
+                    </div>
+                </div>
+
+                <div class="terminal" id="terminal">
+                    <div class="terminal-line terminal-info">
+                        Agent Bazaar Payment Simulator v1.0
+                    </div>
+                    <div class="terminal-line terminal-info">
+                        Select a service to simulate x402-stacks payment flow
+                    </div>
+                    <div class="terminal-line">
+                        Powered by Stacks Blockchain • Bitcoin L2
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-panel" id="resultPanel" style="display: none;">
+            <h2>Service Response</h2>
+            <div class="result-content" id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let selectedService = null;
+        let selectedMethod = 'GET';
+
+        // Service selection
+        document.querySelectorAll('.service-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.service-item').forEach(i => i.classList.remove('selected'));
+                item.classList.add('selected');
+                
+                selectedService = item.dataset.service;
+                selectedMethod = item.dataset.method;
+                
+                document.getElementById('simulateBtn').disabled = false;
+                document.getElementById('status').textContent = `Ready to simulate ${selectedService}`;
+                document.getElementById('statusBadge').style.display = 'inline-block';
+                
+                // Show/hide input based on method
+                const inputGroup = document.getElementById('inputGroup');
+                if (selectedMethod === 'POST') {
+                    inputGroup.style.display = 'flex';
+                    updateInputPlaceholder(selectedService);
+                } else {
+                    inputGroup.style.display = 'none';
+                }
+                
+                addLog(`Selected service: ${selectedService}`, 'info');
+            });
+        });
+
+        function updateInputPlaceholder(service) {
+            const input = document.getElementById('serviceInput');
+            const label = document.getElementById('inputLabel');
+            
+            const placeholders = {
+                'data-analysis': 'Enter numbers: [10, 20, 30, 40, 50]',
+                'sentiment-analysis': 'Enter text to analyze sentiment...',
+                'image-generation': 'Enter image description prompt...',
+                'research-summary': 'Enter text to summarize...'
+            };
+            
+            const labels = {
+                'data-analysis': 'Dataset (JSON array)',
+                'sentiment-analysis': 'Text to Analyze',
+                'image-generation': 'Image Prompt',
+                'research-summary': 'Text to Summarize'
+            };
+            
+            input.placeholder = placeholders[service] || 'Enter input...';
+            label.textContent = labels[service] || 'Service Input';
+            
+            // Set default values for easier testing
+            if (service === 'data-analysis') {
+                input.value = '[10, 20, 30, 40, 50]';
+            } else if (service === 'sentiment-analysis') {
+                input.value = 'This is an amazing product! I love it so much.';
+            } else if (service === 'image-generation') {
+                input.value = 'A futuristic city with flying cars at sunset';
+            } else if (service === 'research-summary') {
+                input.value = 'Artificial intelligence is transforming industries...';
+            }
+        }
+
+        // Simulate payment flow
+        document.getElementById('simulateBtn').addEventListener('click', async () => {
+            if (!selectedService) return;
+            
+            resetFlow();
+            clearTerminal();
+            document.getElementById('resultPanel').style.display = 'none';
+            
+            const token = document.getElementById('paymentToken').value;
+            addLog(`Starting payment flow simulation...`, 'info');
+            addLog(`Service: ${selectedService}`, 'prompt');
+            addLog(`Payment Token: ${token}`, 'prompt');
+            
+            try {
+                await simulateFlow(selectedService, selectedMethod, token);
+            } catch (error) {
+                addLog(`Error: ${error.message}`, 'error');
+                document.getElementById('status').textContent = 'Error occurred';
+            }
+        });
+
+        // Reset button
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            resetFlow();
+            clearTerminal();
+            document.querySelectorAll('.service-item').forEach(i => i.classList.remove('selected'));
+            selectedService = null;
+            document.getElementById('simulateBtn').disabled = true;
+            document.getElementById('status').textContent = 'Select a service to begin';
+            document.getElementById('statusBadge').style.display = 'none';
+            document.getElementById('resultPanel').style.display = 'none';
+            document.getElementById('inputGroup').style.display = 'none';
+            
+            addLog('Simulator reset. Select a service to begin.', 'info');
+        });
+
+        async function simulateFlow(service, method, token) {
+            // Step 1: Discover
+            setStepActive('step1');
+            await sleep(500);
+            addLog(`Step 1: Discovering service...`, 'info');
+            await sleep(500);
+            addLog(`✓ Found: /api/services/${service}`, 'success');
+            setStepCompleted('step1');
+            
+            // Step 2: Initial Request
+            await sleep(800);
+            setStepActive('step2');
+            addLog(`\nStep 2: Making initial request...`, 'info');
+            addLog(`${method} ${API_BASE}/api/services/${service}`, 'prompt');
+            
+            const endpoint = `${API_BASE}/api/services/${service}`;
+            let body = null;
+            
+            if (method === 'POST') {
+                const input = document.getElementById('serviceInput').value;
+                if (service === 'data-analysis') {
+                    body = { values: JSON.parse(input) };
+                } else if (service === 'sentiment-analysis' || service === 'research-summary') {
+                    body = { text: input };
+                } else if (service === 'image-generation') {
+                    body = { prompt: input };
+                }
+            }
+            
+            const response1 = await fetch(endpoint, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: body ? JSON.stringify(body) : undefined
+            });
+            
+            await sleep(500);
+            addLog(`✗ Response: 402 Payment Required`, 'error');
+            const paymentData = await response1.json();
+            setStepCompleted('step2');
+            
+            // Step 3: Payment
+            await sleep(800);
+            setStepActive('step3');
+            addLog(`\nStep 3: Processing payment...`, 'info');
+            addLog(`Creating ${token} payment signature...`, 'prompt');
+            
+            const requirement = paymentData.accepts.find(a => a.extra?.token === token) || paymentData.accepts[0];
+            const payment = createMockPayment(paymentData, requirement);
+            
+            await sleep(800);
+            addLog(`✓ Payment signature created`, 'success');
+            addLog(`Amount: ${requirement.amount} atomic units`, 'info');
+            addLog(`To: ${requirement.payTo.substring(0, 20)}...`, 'info');
+            setStepCompleted('step3');
+            
+            // Step 4: Settlement
+            await sleep(800);
+            setStepActive('step4');
+            addLog(`\nStep 4: Settling on Stacks blockchain...`, 'info');
+            addLog(`Broadcasting transaction...`, 'prompt');
+            await sleep(1200);
+            const txHash = '0x' + Array.from({length: 64}, () => 
+                Math.floor(Math.random() * 16).toString(16)).join('');
+            addLog(`✓ Transaction confirmed`, 'success');
+            addLog(`TX: ${txHash.substring(0, 20)}...`, 'info');
+            setStepCompleted('step4');
+            
+            // Step 5: Receive Service
+            await sleep(800);
+            setStepActive('step5');
+            addLog(`\nStep 5: Receiving service data...`, 'info');
+            
+            const response2 = await fetch(endpoint, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-PAYMENT-SIGNATURE': btoa(JSON.stringify(payment))
+                },
+                body: body ? JSON.stringify(body) : undefined
+            });
+            
+            const result = await response2.json();
+            await sleep(500);
+            addLog(`✓ Service delivered successfully!`, 'success');
+            setStepCompleted('step5');
+            
+            // Show result
+            await sleep(500);
+            document.getElementById('status').textContent = 'Payment flow completed!';
+            document.getElementById('resultPanel').style.display = 'block';
+            document.getElementById('resultContent').textContent = JSON.stringify(result, null, 2);
+            
+            addLog(`\n✨ Payment flow complete! See result below.`, 'success');
+        }
+
+        function createMockPayment(paymentRequired, requirement) {
+            return {
+                x402Version: 2,
+                resource: paymentRequired.resource,
+                accepted: requirement,
+                payload: {
+                    from: 'ST1MOCKAGENTADDRESS',
+                    signature: 'mock-sig-' + Math.random().toString(36).substring(7),
+                    timestamp: Math.floor(Date.now() / 1000),
+                    nonce: requirement.extra.nonce
+                }
+            };
+        }
+
+        function setStepActive(stepId) {
+            document.getElementById(stepId).classList.add('active');
+        }
+
+        function setStepCompleted(stepId) {
+            const step = document.getElementById(stepId);
+            step.classList.remove('active');
+            step.classList.add('completed');
+        }
+
+        function resetFlow() {
+            ['step1', 'step2', 'step3', 'step4', 'step5'].forEach(id => {
+                const step = document.getElementById(id);
+                step.classList.remove('active', 'completed');
+            });
+        }
+
+        function addLog(message, type = '') {
+            const terminal = document.getElementById('terminal');
+            const line = document.createElement('div');
+            line.className = 'terminal-line';
+            if (type) line.classList.add(`terminal-${type}`);
+            line.textContent = message;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function clearTerminal() {
+            document.getElementById('terminal').innerHTML = '';
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

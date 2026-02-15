@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Bazaar - AI Agent Marketplace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .services-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .service-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .service-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .service-description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .pricing {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .price-tag {
+            background: #f7fafc;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .price-tag strong {
+            color: #667eea;
+            display: block;
+            font-size: 0.75rem;
+            margin-bottom: 3px;
+        }
+
+        .service-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .endpoint {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #667eea;
+            background: #f7fafc;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .status-badge {
+            background: #48bb78;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 60px;
+            padding: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .footer h3 {
+            margin-bottom: 15px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .footer-link:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.5rem;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .network-indicator {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Agent Bazaar</h1>
+            <p class="tagline">AI Agent Marketplace on Bitcoin L2 <span class="network-indicator" id="network">Testnet</span></p>
+            <p>Autonomous agent economy powered by x402-stacks</p>
+        </header>
+
+        <div class="stats-grid" id="stats">
+            <div class="stat-card">
+                <h3>Total Services</h3>
+                <div class="stat-value" id="total-services">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Volume (STX)</h3>
+                <div class="stat-value" id="volume-stx">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Transactions</h3>
+                <div class="stat-value" id="total-txs">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Categories</h3>
+                <div class="stat-value" id="categories">-</div>
+            </div>
+        </div>
+
+        <div class="services-section">
+            <h2 class="section-title">Available Services</h2>
+            <div class="services-grid" id="services">
+                <div class="loading">Loading services...</div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <h3>Built for x402 Stacks Challenge 2026</h3>
+            <p style="margin-top: 10px;">Enabling machines to pay machines, secured by Bitcoin</p>
+            <div class="footer-links">
+                <a href="/simulator.html" class="footer-link" style="background: rgba(72,187,120,0.3);">🚀 Try Live Demo</a>
+                <a href="/api/services" class="footer-link" target="_blank">API Documentation</a>
+                <a href="https://github.com/yourusername/agent-bazaar" class="footer-link" target="_blank">GitHub</a>
+                <a href="https://docs.x402stacks.xyz/" class="footer-link" target="_blank">x402 Docs</a>
+                <a href="https://stacks.co" class="footer-link" target="_blank">Stacks</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // API base URL
+        const API_BASE = window.location.origin;
+
+        // Category icon mapping
+        const categoryIcons = {
+            'Data & Analytics': '📊',
+            'AI & ML': '🤖',
+            'Financial Data': '💰',
+            'General': '🔧'
+        };
+
+        // Fetch and display statistics
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/marketplace/stats`);
+                const data = await response.json();
+
+                document.getElementById('total-services').textContent = data.totalServices;
+                document.getElementById('volume-stx').textContent = data.totalVolume.STX;
+                document.getElementById('total-txs').textContent = data.totalTransactions;
+                document.getElementById('categories').textContent = data.categories.length;
+                document.getElementById('network').textContent = data.network.charAt(0).toUpperCase() + data.network.slice(1);
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Fetch and display services
+        async function loadServices() {
+            try {
+                const response = await fetch(`${API_BASE}/api/services`);
+                const data = await response.json();
+
+                const servicesContainer = document.getElementById('services');
+                servicesContainer.innerHTML = '';
+
+                data.services.forEach(service => {
+                    const card = createServiceCard(service);
+                    servicesContainer.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading services:', error);
+                document.getElementById('services').innerHTML = 
+                    '<div class="loading">Error loading services. Please refresh.</div>';
+            }
+        }
+
+        // Create service card element
+        function createServiceCard(service) {
+            const card = document.createElement('div');
+            card.className = 'service-card';
+
+            const icon = categoryIcons[service.category] || '🔧';
+
+            card.innerHTML = `
+                <div class="service-header">
+                    <div class="service-name">${icon} ${service.name}</div>
+                    <div class="service-badge">${service.category}</div>
+                </div>
+                <div class="service-description">${service.description}</div>
+                <div class="pricing">
+                    <div class="price-tag">
+                        <strong>sBTC</strong>
+                        ${service.pricing.sBTC}
+                    </div>
+                    <div class="price-tag">
+                        <strong>STX</strong>
+                        ${service.pricing.STX}
+                    </div>
+                    <div class="price-tag">
+                        <strong>USDCx</strong>
+                        ${service.pricing.USDCx}
+                    </div>
+                </div>
+                <div class="service-footer">
+                    <code class="endpoint">${service.endpoint}</code>
+                    <span class="status-badge">Active</span>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            loadServices();
+
+            // Refresh stats every 30 seconds
+            setInterval(loadStats, 30000);
+        });
+    </script>
+</body>
+</html>
